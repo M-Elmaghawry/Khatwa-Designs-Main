@@ -1,0 +1,69 @@
+{
+  "scope": "Local initial prerendered HTML inspection; no social crawler verification",
+  "artworkSelection": "User selected khatwa-sharing-v1.webp",
+  "imagePublicAvailability": "Not published; HTTPS URL is the intended future location only",
+  "entries": {
+    "ar": {
+      "title": "خطوة للتصميمات — بروفايلات ومواقع وهوية بصرية",
+      "canonical": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/",
+      "hreflang": {
+        "ar": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/",
+        "en": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/en/",
+        "x-default": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/"
+      },
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Khatwa Designs",
+        "og:title": "خطوة للتصميمات — بروفايلات ومواقع وهوية بصرية",
+        "og:description": "خطوة للتصميمات تساعد شركات المقاولات والمكاتب الهندسية في مصر والسعودية على إعداد بروفايلات الشركات والعروض الفنية وتصميم الهوية والمواقع الإلكترونية.",
+        "og:url": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/",
+        "og:image": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/images/khatwa-sharing-v1.webp",
+        "og:image:secure_url": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/images/khatwa-sharing-v1.webp",
+        "og:image:type": "image/webp",
+        "og:image:width": "866",
+        "og:image:height": "455",
+        "og:image:alt": "خطوة للتصميمات — شريك إبداعي يفهم عالمك الهندسي. بروفايلات الشركات والعروض التقديمية والمواقع الإلكترونية.",
+        "og:locale": "ar_EG",
+        "og:locale:alternate": "en_US"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "خطوة للتصميمات — بروفايلات ومواقع وهوية بصرية",
+        "twitter:description": "خطوة للتصميمات تساعد شركات المقاولات والمكاتب الهندسية في مصر والسعودية على إعداد بروفايلات الشركات والعروض الفنية وتصميم الهوية والمواقع الإلكترونية.",
+        "twitter:image": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/images/khatwa-sharing-v1.webp",
+        "twitter:image:alt": "خطوة للتصميمات — شريك إبداعي يفهم عالمك الهندسي. بروفايلات الشركات والعروض التقديمية والمواقع الإلكترونية."
+      }
+    },
+    "en": {
+      "title": "Khatwa Designs — Company Profiles, Websites & Branding",
+      "canonical": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/en/",
+      "hreflang": {
+        "ar": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/",
+        "en": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/en/",
+        "x-default": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/"
+      },
+      "openGraph": {
+        "og:type": "website",
+        "og:site_name": "Khatwa Designs",
+        "og:title": "Khatwa Designs — Company Profiles, Websites & Branding",
+        "og:description": "Khatwa Designs helps construction companies and engineering firms in Egypt and Saudi Arabia with company profiles, technical presentations, branding, and websites.",
+        "og:url": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/en/",
+        "og:image": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/images/khatwa-sharing-v1.webp",
+        "og:image:secure_url": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/images/khatwa-sharing-v1.webp",
+        "og:image:type": "image/webp",
+        "og:image:width": "866",
+        "og:image:height": "455",
+        "og:image:alt": "Khatwa Designs — your creative partner in engineering. Arabic artwork with a building, company profiles, presentations and websites.",
+        "og:locale": "en_US",
+        "og:locale:alternate": "ar_EG"
+      },
+      "twitter": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Khatwa Designs — Company Profiles, Websites & Branding",
+        "twitter:description": "Khatwa Designs helps construction companies and engineering firms in Egypt and Saudi Arabia with company profiles, technical presentations, branding, and websites.",
+        "twitter:image": "https://m-elmaghawry.github.io/Khatwa-Designs-Main/images/khatwa-sharing-v1.webp",
+        "twitter:image:alt": "Khatwa Designs — your creative partner in engineering. Arabic artwork with a building, company profiles, presentations and websites."
+      }
+    }
+  }
+}

@@ -4,9 +4,10 @@ import pages from '../content/pages.json' with { type: 'json' };
 import services from '../content/services.json' with { type: 'json' };
 import socials from '../content/socials.json' with { type: 'json' };
 import { DEPLOY } from './deploy-target.js';
+import { LOGO_IMAGE, SOCIAL_IMAGE, socialImageAlt } from './social-image.js';
+export { LOGO_IMAGE, SOCIAL_IMAGE } from './social-image.js';
 
 export const SITE_URL = DEPLOY.seoOrigin + DEPLOY.seoBase;
-export const SOCIAL_IMAGE = { url: SITE_URL + 'images/khatwa-logo.png', width: 4167, height: 1048, alt: 'Khatwa Designs' };
 export function canonicalFor(file, language) {
   return SITE_URL + (language === 'en' ? 'en/' : '') + (file === 'index.html' ? '' : file);
 }
@@ -18,7 +19,7 @@ export const indexableRoutes = () => Object.keys(pages).flatMap(file => ['ar', '
 
 function structuredData(file, language, metadata, dictionary) {
   if (!isIndexable(file, language)) return null;
-  const organization = { '@type': 'Organization', '@id': SITE_URL + '#organization', name: 'Khatwa Designs', url: SITE_URL, logo: SOCIAL_IMAGE.url, sameAs: socials.map(social => social.url) };
+  const organization = { '@type': 'Organization', '@id': SITE_URL + '#organization', name: 'Khatwa Designs', url: SITE_URL, logo: LOGO_IMAGE.url, sameAs: socials.map(social => social.url) };
   const graph = [organization, { '@type': 'WebSite', '@id': SITE_URL + '#website', url: SITE_URL, name: 'Khatwa Designs', inLanguage: ['ar', 'en'], publisher: { '@id': organization['@id'] } }];
   const service = services.find(service => service.file === file);
   if (file !== 'index.html') {
@@ -48,8 +49,9 @@ export function metadataFor(file, language, search = '') {
   const canonical = canonicalFor(file, page.languageGap ? 'en' : language);
   const alternates = isIndexable(file, language) && !page.languageGap ? { ar: canonicalFor(file, 'ar'), en: canonicalFor(file, 'en'), 'x-default': canonicalFor(file, 'ar') } : {};
   const metadata = { title, description, canonical, robots: DEPLOY.preview ? 'noindex,nofollow' : page.redirect || (page.languageGap && language === 'ar') ? 'noindex,follow' : page.robots, image: SOCIAL_IMAGE.url, alternates };
-  metadata.openGraph = { 'og:title': title, 'og:description': description, 'og:type': 'website', 'og:url': canonical, 'og:image': metadata.image, 'og:image:alt': SOCIAL_IMAGE.alt, 'og:image:width': String(SOCIAL_IMAGE.width), 'og:image:height': String(SOCIAL_IMAGE.height), 'og:locale': language === 'ar' ? 'ar_EG' : 'en_US', ...(!page.languageGap && Object.keys(alternates).length ? { 'og:locale:alternate': language === 'ar' ? 'en_US' : 'ar_EG' } : {}) };
-  metadata.twitter = { 'twitter:card': 'summary', 'twitter:title': title, 'twitter:description': description, 'twitter:image': metadata.image, 'twitter:image:alt': SOCIAL_IMAGE.alt };
+  const imageAlt = socialImageAlt(language);
+  metadata.openGraph = { 'og:type': 'website', 'og:site_name': 'Khatwa Designs', 'og:title': title, 'og:description': description, 'og:url': canonical, 'og:image': metadata.image, 'og:image:secure_url': metadata.image, 'og:image:type': SOCIAL_IMAGE.type, 'og:image:width': String(SOCIAL_IMAGE.width), 'og:image:height': String(SOCIAL_IMAGE.height), 'og:image:alt': imageAlt, 'og:locale': language === 'ar' ? 'ar_EG' : 'en_US', ...(!page.languageGap && Object.keys(alternates).length ? { 'og:locale:alternate': language === 'ar' ? 'en_US' : 'ar_EG' } : {}) };
+  metadata.twitter = { 'twitter:card': 'summary_large_image', 'twitter:title': title, 'twitter:description': description, 'twitter:image': metadata.image, 'twitter:image:alt': imageAlt };
   metadata.jsonLd = structuredData(file, language, metadata, dictionary);
   return metadata;
 }

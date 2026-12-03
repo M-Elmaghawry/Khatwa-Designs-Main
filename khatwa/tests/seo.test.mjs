@@ -9,7 +9,7 @@ import manifest from '../src/content/manifest.json' with { type: 'json' };
 import services from '../src/content/services.json' with { type: 'json' };
 import socials from '../src/content/socials.json' with { type: 'json' };
 import { SITE_BASE, SITE_ORIGIN, languageHref } from '../src/lib/paths.js';
-import { metadataFor, indexableRoutes, canonicalFor, applyMetadata, SOCIAL_IMAGE } from '../src/lib/metadata.js';
+import { metadataFor, indexableRoutes, canonicalFor, applyMetadata, SOCIAL_IMAGE, LOGO_IMAGE } from '../src/lib/metadata.js';
 
 const read = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const routes = indexableRoutes();
@@ -151,7 +151,7 @@ test('SEO 10: JSON-LD parses with expected schema types, identity, breadcrumb fi
     assert.equal(data['@context'], 'https://schema.org');
     const organization = data['@graph'].find(item => item['@type'] === 'Organization');
     assert.equal(organization.name, 'Khatwa Designs'); assert.equal(organization.url, SITE_ORIGIN + SITE_BASE);
-    assert.equal(organization.logo, SOCIAL_IMAGE.url); assert.deepEqual(organization.sameAs, socials.map(s => s.url));
+    assert.equal(organization.logo, LOGO_IMAGE.url); assert.deepEqual(organization.sameAs, socials.map(s => s.url));
     const expected = ['Organization', 'WebSite', ...(file !== 'index.html' ? ['BreadcrumbList'] : []), ...(services.some(s => s.file === file) ? ['Service'] : [])];
     assert.deepEqual(data['@graph'].map(item => item['@type']), expected);
     for (const item of data['@graph']) {
@@ -174,10 +174,11 @@ test('SEO 11: Open Graph URL, title and description match the page and canonical
   }
 });
 
-test('SEO 12: social image is an existing approved PNG with accurate dimensions and complete Twitter metadata', () => {
-  const bytes = fs.readFileSync(new URL('../dist/images/khatwa-logo.png', import.meta.url));
-  assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
-  assert.equal(bytes.readUInt32BE(16), SOCIAL_IMAGE.width); assert.equal(bytes.readUInt32BE(20), SOCIAL_IMAGE.height);
+test('SEO 12: selected social WebP has accurate dimensions and complete Twitter metadata', () => {
+  const bytes = fs.readFileSync(new URL('../dist/' + SOCIAL_IMAGE.path, import.meta.url));
+  assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+  assert.equal(bytes.subarray(12, 16).toString(), 'VP8X');
+  assert.equal(bytes.readUIntLE(24, 3) + 1, SOCIAL_IMAGE.width); assert.equal(bytes.readUIntLE(27, 3) + 1, SOCIAL_IMAGE.height);
   for (const { d, file, language } of documents.filter(r => !r.page.redirect)) {
     assert.equal(d.querySelector('meta[property="og:image"]').content, SOCIAL_IMAGE.url);
     for (const [name, value] of Object.entries(metadataFor(file, language).twitter)) assert.equal(d.querySelector(`meta[name="${name}"]`).content, value);
