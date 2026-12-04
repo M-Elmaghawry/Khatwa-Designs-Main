@@ -20,7 +20,7 @@ test('release: production origin is the purchased apex; verification remains opt
 });
 
 test('release: production artifact never publishes the retired domain or GitHub SEO', { skip: DEPLOY.target !== 'cloudflare-production' }, () => {
-  assert.equal(fs.existsSync(new URL('../dist/_headers', import.meta.url)), false, 'No blanket noindex headers');
+  assert.equal(read('_headers'), 'https://khatwa-designs-main.melmekawy2020.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n', 'Only the exact production workers.dev hostname is excluded');
   assert.equal(read('robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${officialOrigin}/sitemap.xml\n`);
   const xml = new JSDOM(read('sitemap.xml'), { contentType: 'application/xml' }).window.document;
   const locations = [...xml.getElementsByTagName('loc')].map(e => e.textContent);

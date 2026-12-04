@@ -2,6 +2,8 @@
 
 Prepared 4 December 2026 (Asia/Riyadh). Planning only: no host policy, redirect, DNS, dashboard setting, GitHub workflow or deployed site was changed by this work.
 
+Local follow-up on `fix/workers-dev-seo-protection`, based on approved source `4d06b80cfae98b22a100850b68ee472ae2b699f7`: the production builder now generates the exact deployment-host header rule described below. Finalization is authorized to create a local commit only; it has not been uploaded, deployed or promoted. Earlier statements describing the rule as a proposal refer to the preceding migration release; the local implementation and test results are recorded in the SEO validation document.
+
 ## Authority and sequencing
 
 The purchased official authority is `https://khatwadesigns.com/`. Cloudflare production must use this origin in canonicals, reciprocal language alternatives, sitemap, structured data and sharing metadata. Arabic stays at `/`; English stays at `/en/`; existing `.html` routes remain.
@@ -22,7 +24,14 @@ The previous read-only audit found the deployment URL `https://khatwa-designs-ma
 
 Before changing access, inventory build checks, monitoring, QA links, release verification and version/preview URLs. Existing validation scripts use localhost and do not require the public workers.dev deployment URL; dashboard or external dependencies remain unverified. Leave `workers_dev` enabled until that inventory is reviewed.
 
-Recommended minimal static-assets policy, subject to separate approval and local/live tests: generate a production-only `_headers` rule matching exactly `https://khatwa-designs-main.melmekawy2020.workers.dev/*` with `X-Robots-Tag: noindex, nofollow`. Do not apply a production `/*` noindex rule. Verify its effect on `/`, both languages, legacy paths and assets, and verify absence on the apex. This proposal is not implemented in this branch. Keep the workers.dev robots response crawlable so crawlers can observe noindex; robots disallow alone is not an indexing exclusion.
+The locally implemented static-assets policy generates this production-only `_headers` rule:
+
+```text
+https://khatwa-designs-main.melmekawy2020.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+```
+
+There were no other generated production headers to preserve at the approved base. The preview build's existing `/*` rule remains unchanged, and GitHub still emits no `_headers`. Production robots remains crawlable so crawlers can observe noindex on workers.dev; robots disallow alone is not an indexing exclusion. Official-domain canonicals, public HTML robots and utility-page exclusions are unchanged.
 
 Treat version/preview URLs separately: enumerate their actual hostnames and protect them through Cloudflare Access or explicit matching rules, or use a distinct preview Worker whose artifact retains the preview policy. An exact deployment-host header does not protect every version hostname. Do not rely on a redirect rule in the custom domain's zone to control a Cloudflare-owned workers.dev hostname. If future Worker code serves responses, static `_headers` rules do not automatically apply to those responses.
 
@@ -30,7 +39,13 @@ After dependencies are removed, disabling the production workers.dev deployment 
 
 The current repository explicitly sets `workers_dev: true`. A dashboard-only disable is not durable: a subsequent Wrangler deploy can re-enable the route. A separately approved durable disable must also align Wrangler with `workers_dev: false`; no such edit is included here. Cloudflare documents that disabling this route does not disable version/preview URLs, which still need their own access policy. See [workers.dev configuration](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
 
-Safest first-release recommendation: retain needed diagnostic access and protect the deployment/version/preview hosts with Cloudflare Access, after checking monitor and tester authentication. If public unauthenticated diagnostics are required, use the reviewed exact-host `_headers` proposal instead, with dedicated tests. The current production regression deliberately requires no `_headers` file; introducing a host-only rule would require updating that assertion to prove no apex match and verifying actual host matching. Redirecting workers.dev visitors to the official host is optional and would prevent direct diagnostic inspection; it would require separately reviewed host-aware handling and path/query preservation. No redirect is necessary if Access or noindex protection meets the selected policy.
+The exact-host rule keeps public diagnostic access while excluding the ordinary deployment hostname from indexing. Production regressions now require that exact generated file, and `khatwa/scripts/check-worker-hosts.mjs` verifies real local Wrangler responses rather than a handwritten rule matcher. It connects only to localhost with explicit Host headers. Cloudflare documents that absolute header rules ignore protocol and port, so local HTTP exercises the hostname/path match without changing DNS.
+
+Version and alias hosts do not match the exact deployment-host rule. The read-only audit of version `611565d7-e1f4-48a8-b529-6381d8091b2d` observed Cloudflare's separate `X-Robots-Tag: noindex`; preserve and recheck that platform behavior on the newly uploaded version and its aliases. Local Wrangler does not emulate that version-endpoint layer. Cloudflare Access is not additionally required solely for duplicate-indexing prevention if noindex remains present, but is appropriate for private QA, custom-domain previews without equivalent exclusion, or endpoints whose noindex protection cannot be established. This local fix does not configure Access, version settings or aliases.
+
+There is currently no deployed Worker script entry point or `run_worker_first`: SSR is used only during the build to emit static HTML. No response-wrapper Worker is needed for this change. If a future Worker script returns HTML/API/errors directly, `_headers` does not apply to those script-generated responses; add the same exact-host conditional in that response path and test apex responses independently. Do not add a global noindex header. Redirecting workers.dev visitors is unnecessary for the selected policy and is not implemented.
+
+Worker versions are immutable. The validated `611565d7` version cannot acquire this rule: a new reviewed source commit and new production build/upload are required after separate approval. Validate the new version's platform noindex and, using authenticated version overrides or after an approved activation, the deployment hostname's header and the apex's absence of that header. A version URL alone cannot prove hostname behavior on the active apex. Keep upload-only until explicit promotion approval.
 
 ## GitHub Pages coexistence
 

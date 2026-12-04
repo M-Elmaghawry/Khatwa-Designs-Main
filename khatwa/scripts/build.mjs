@@ -38,6 +38,7 @@ const entries = indexableRoutes().map(({ metadata }) => {
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${entries.join('')}</urlset>`);
 write('robots.txt', DEPLOY.preview ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 if (DEPLOY.preview) write('_headers', '/*\n  X-Robots-Tag: noindex, nofollow\n');
+else if (DEPLOY.target === 'cloudflare-production') write('_headers', 'https://khatwa-designs-main.melmekawy2020.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n');
 // With html_handling=none Workers preserves .html URLs but does not resolve
 // directory indexes. Rewrite only the three known language home entries.
 if (DEPLOY.target !== 'github') write('_redirects', '/ /index.html 200\n/ar/ /ar/index.html 200\n/en/ /en/index.html 200\n');

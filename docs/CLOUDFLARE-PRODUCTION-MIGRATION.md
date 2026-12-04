@@ -4,6 +4,8 @@ Prepared and finalized for an authorized local commit on 4 December 2026, Asia/R
 
 ## Root cause and correction
 
+Local follow-up: branch `fix/workers-dev-seo-protection` adds a production-only exact workers.dev hostname rule to generated `_headers`. It supersedes the earlier no-headers-file assumption without changing public apex SEO, preview policy or GitHub behavior. See the host policy in [DOMAIN-MIGRATION-AND-REDIRECT-PLAN.md](DOMAIN-MIGRATION-AND-REDIRECT-PLAN.md) and the follow-up validation section. Local commit finalization is authorized; remote integration/publication and a new immutable Worker version require separate approval. The existing `611565d7` upload is unchanged.
+
 The official custom domain was serving `cloudflare-preview`. That target intentionally blocks crawling, sets noindex in HTML and HTTP headers, removes language alternates and structured data, emits an empty sitemap, and points SEO to GitHub Pages. Its root paths and assets were already correct.
 
 The existing production target incorrectly used the hyphenated hostname `khatwa-designs.com`. This branch corrects only that target's origin to `https://khatwadesigns.com` and updates the operational guard message. The production script already existed; no additional build script is needed. The verification guard remains mandatory. Default builds remain GitHub builds, and preview behavior remains unchanged.

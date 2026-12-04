@@ -96,7 +96,8 @@ test(`${DEPLOY.target}: copied URL normalizer and redirect scripts preserve lang
 test(`${DEPLOY.target}: preview SEO stays excluded after prerender and runtime updates; GitHub retains its sitemap`, () => {
   if (!DEPLOY.preview) {
     assert.equal((read('sitemap.xml').match(/<loc>/g) || []).length, 25);
-    assert.equal(fs.existsSync(path.join(output, '_headers')), false);
+    if (DEPLOY.target === 'github') assert.equal(fs.existsSync(path.join(output, '_headers')), false);
+    else assert.equal(read('_headers'), 'https://khatwa-designs-main.melmekawy2020.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n');
     return;
   }
   assert.equal((read('sitemap.xml').match(/<loc>/g) || []).length, 0);

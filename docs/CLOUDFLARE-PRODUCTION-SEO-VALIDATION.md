@@ -2,6 +2,61 @@
 
 Validation date: 4 December 2026, Asia/Riyadh. Branch: `feat/cloudflare-production-domain`. Base: `2cbf2cb7038eb1da7b86b6a313a8ff6b975b9ef9`. Finalization is authorized to create a local commit only; its SHA is reported separately. These results describe local artifacts and local emulation; they do not certify a changed live deployment.
 
+## Local workers.dev protection follow-up
+
+Branch `fix/workers-dev-seo-protection`, based on approved remote source `4d06b80cfae98b22a100850b68ee472ae2b699f7`. Finalization is authorized to create the local commit `fix(seo): prevent workers.dev duplicate indexing`; its SHA is reported separately and available from the enclosing commit. No merge into main, push, upload, deployment, promotion, dashboard/DNS change, workflow change or tag modification is authorized. The historical migration results below remain a snapshot of that earlier release; its statement that production had no `_headers` file is superseded by the exact-host rule in this follow-up.
+
+Changed files: `khatwa/scripts/build.mjs`, `khatwa/tests/deploy-build.test.mjs`, `khatwa/tests/production-release.test.mjs`, new integration audit `khatwa/scripts/check-worker-hosts.mjs`, and the three existing migration/SEO documents. No application component, metadata generator, route/content catalog, Vite base, Wrangler configuration, dependency, asset or GitHub workflow changes.
+
+Expected production headers: `noindex, nofollow` only on `khatwa-designs-main.melmekawy2020.workers.dev`; no X-Robots-Tag generated for `khatwadesigns.com`. Public-page HTML robots stays `index,follow`, intentional exclusions stay `noindex,follow`, and production robots/sitemap retain the official domain. Preview retains its existing global exclusion. Version/alias protection remains the Cloudflare platform's separate responsibility; the exact-host rule intentionally does not broaden its match.
+
+Validation used supported Node 24.15.0 and local Wrangler 4.169.0:
+
+| Follow-up check | Result |
+| --- | --- |
+| Full production suite including all 15 SEO tests | 61 passed; zero failed/skipped |
+| Preview regressions | 45 passed; zero failed; one production-artifact-only test skipped |
+| GitHub regressions | 60 passed; zero failed; one production-artifact-only test skipped |
+| Actual generated production `_headers` | Exact two-line absolute-host rule asserted by production regressions |
+| Actual generated preview `_headers` | Existing global preview noindex policy asserted unchanged |
+| Local Wrangler production hostname audit | 228 checks passed; exact workers.dev host has noindex/nofollow; apex and six nonmatching hosts have no rule-generated robots header |
+| Local Wrangler preview hostname audit | 228 checks passed; global preview exclusion remains on every tested host |
+| Routing/assets covered per hostname audit | All 63 entries on both primary hosts; 33 resources with MIME checks; three language homes, robots/sitemap, legacy entries and four missing paths returning 404; additional matching negatives |
+| Production SEO | 25 unique public canonicals, 11 reciprocal bilingual pairs, expected schema/social/robots/sitemap and intentional utility exclusions all pass existing SEO tests |
+| Content/file checks | 21 routes, 419 translation keys per locale; 27 public assets, 47 application files; passed |
+| Artifact identity | All 102 pre-existing production artifact files are byte-identical to the approved local baseline; only `_headers` is added, making 103 files |
+| Whitespace | `git diff --check` passed |
+
+The new integration audit sends Host headers while connecting strictly to `127.0.0.1:4173`; it exercises the actual Wrangler static asset engine. There is no DNS change, hostfile edit or external request. Assertions cover response bytes and status as well as robots headers. The six nonmatching hosts include version/alias names, www, another subdomain, a suffix lookalike and another Worker hostname. Their lack of a local exact-rule match does not imply the Cloudflare platform will omit its separate version/preview noindex header.
+
+Reproduce from repository root with the matching target built and local Wrangler running:
+
+```powershell
+# First terminal, from khatwa, after a production build:
+# npx wrangler@4.169.0 dev --local --port 4173
+# Second terminal, from repository root:
+$env:DEPLOY_TARGET = 'cloudflare-production'
+$env:KHATWA_PRODUCTION_VERIFIED = 'true'
+try {
+  node khatwa/scripts/check-worker-hosts.mjs
+  if ($LASTEXITCODE -ne 0) { throw 'Hostname audit failed' }
+} finally {
+  Remove-Item Env:DEPLOY_TARGET,Env:KHATWA_PRODUCTION_VERIFIED -ErrorAction SilentlyContinue
+}
+```
+
+Run the same script against a fresh preview build/emulator with `DEPLOY_TARGET=cloudflare-preview` (no production verification flag needed). Do not build concurrently into `dist`. The full matrix still restores GitHub at its end; this follow-up explicitly rebuilds production last for review.
+
+Readiness: GO for the authorized local commit; no production activation is authorized. Version `611565d7-e1f4-48a8-b529-6381d8091b2d` is immutable and unchanged. A separately approved integration/push and fresh production upload are required. Validate the new version and aliases, authenticated active/rollback state, and actual apex/deployment-host responses before/after an approved promotion. Access is optional for privacy or endpoints lacking proven exclusion, rather than a prerequisite for this exact-host static-assets rule to work.
+
+Owner-reported configuration at follow-up finalization: production branch `main`, root `khatwa`, Build command `npm run build:cloudflare-production`, Deploy command `npx wrangler versions upload`, Build variables `KHATWA_PRODUCTION_VERIFIED=true` and `NODE_VERSION=24.15.0`. These values were not independently verified through authenticated Cloudflare access. Unlike the historical preview-command sequence below, a future main push under these reported settings should upload a production-target version without promoting active traffic. Build variables must be set in Builds, not only runtime bindings.
+
+GitHub Pages automatic publication on main push is explicitly approved. Its workflow and build behavior are unchanged. Before a separately authorized main integration/push, fetch and recheck remote main, confirm the saved upload-only command and that no queued/running or independent release process can bypass it, and retain the active rollback version. A failed build or successful upload must not be treated as activation. Local main and remote main remain at the approved base during this local-commit task.
+
+Local commit preflight fetched origin/main and confirmed the same approved base and seven-file scope. The full production suite passed again (61 passed, zero failed/skipped); all 102 baseline artifact checksums, the exact generated header file, 25 official sitemap URLs and 11 bilingual pairs were rechecked. Source implementing the hostname policy has not changed since the 228-check production and preview Wrangler audits. Credential-pattern and whitespace checks passed; no generated artifacts, dependencies, secrets or unrelated files are staged for this commit.
+
+Rollback implication: reverting to the older `611565d7` production candidate removes this deployment-host rule while retaining its older production metadata. An older preview artifact restores blanket noindex on the apex. Record a newly validated protected version for future rollback and recheck both hosts; no rollback or remote operation is executed by this work.
+
 ## Build and regression results
 
 Runtime: Node 24.15.0, satisfying the repository's engines. Installed dependencies/lockfiles were retained. Local Workers emulator: Wrangler 4.169.0. Browser: Chrome via the playwright-cli skill, viewports 390 and 1440 pixels wide, Arabic and English, reduced motion. No actual form submissions or emails.
