@@ -1,5 +1,7 @@
 تقرير إصلاح Cloudflare Workers Static Assets — 27 نوفمبر 2026
 
+> Update, 4 December 2026: this is a historical preview repair report. The official domain is `https://khatwadesigns.com`. Follow [CLOUDFLARE-PRODUCTION-MIGRATION.md](CLOUDFLARE-PRODUCTION-MIGRATION.md) for the production release. The preview command below remains appropriate for previews and blocks indexing when used on the official domain.
+
 الفرع: `fix/cloudflare-static-assets`. العمل محلي فقط؛ لم يُنفّذ Push أو Merge أو Deployment، ولم تتغير إعدادات Cloudflare أو GitHub المنشورة. لم يُفعّل الدومين المستقبلي أو يُبنَ artifact إنتاج له.
 
 **السبب المثبت من البناء**
@@ -28,7 +30,7 @@ khatwa/dist/assets/index-eKxucgsm.css
 | --- | --- | --- | --- | --- |
 | `github`، الافتراضي | `/Khatwa-Designs-Main/` | `https://m-elmaghawry.github.io` | موقع GitHub الحالي | السياسة الحالية دون تغيير |
 | `cloudflare-preview` | `/` | `https://khatwa-designs-main.melmekawy2020.workers.dev` | Canonical وog:url يشيران إلى الصفحة المقابلة على GitHub | `noindex,nofollow`، بلا hreflang أو JSON-LD، Sitemap فارغ، robots يمنع الزحف |
-| `cloudflare-production` | `/` | `https://khatwa-designs.com` | الدومين الجديد لكل Canonical وSitemap وOpenGraph وhreflang وJSON-LD | سياسة المحتوى الحالية؛ الهدف مقفول حاليًا |
+| `cloudflare-production` | `/` | `https://khatwadesigns.com` | الدومين الجديد لكل Canonical وSitemap وOpenGraph وhreflang وJSON-LD | سياسة المحتوى الحالية؛ الهدف مقفول حاليًا |
 
 `DEPLOY_TARGET` متغير بناء، والهدف المجهول يوقف البناء بدل العودة الصامتة إلى إعداد آخر. تستخدم Vite وNode/prerender والتوجيه والمتصفح عقد الإعداد نفسه. يحقن Vite القيم في حزمتَي العميل وSSR، فلا يعتمد المتصفح على وجود `process.env` وقت التشغيل. تستخدم React Router وassetUrl وlanguageHref قاعدة المسارات المشتركة الموجودة بالفعل.
 
@@ -123,7 +125,7 @@ npx --yes wrangler@4.169.0 dev --local --port 4173
 وفي terminal آخر من جذر المستودع:
 
 ```sh
-node khatwa/scripts/check-worker.mjs
+node --input-type=module -e "process.env.DEPLOY_TARGET='cloudflare-preview'; await import('./khatwa/scripts/check-worker.mjs')"
 playwright-cli -s=khatwa-deploy open http://127.0.0.1:4173/
 playwright-cli -s=khatwa-deploy run-code --filename=khatwa/scripts/deploy-browser-audit.cjs
 playwright-cli -s=khatwa-deploy close

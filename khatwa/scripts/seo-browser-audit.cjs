@@ -1,7 +1,9 @@
 // Run with Playwright CLI against npm run preview; never submits a form.
 async page => {
-  const local = 'http://127.0.0.1:4173/Khatwa-Designs-Main/';
-  const production = 'https://m-elmaghawry.github.io/Khatwa-Designs-Main/';
+  const local = 'http://127.0.0.1:4173' + (page.url().includes('/Khatwa-Designs-Main/') ? '/Khatwa-Designs-Main/' : '/');
+  // Open the selected indexable target's homepage first; previews use deploy-browser-audit.
+  if ((await page.locator('meta[name="robots"]').getAttribute('content')).includes('noindex')) throw new Error('Open an indexable target homepage before this audit.');
+  const production = await page.locator('link[rel="canonical"]').getAttribute('href');
   const failures = [], errors = [];
   const onError = error => errors.push(error.message);
   page.on('pageerror', onError);

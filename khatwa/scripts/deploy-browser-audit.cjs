@@ -2,7 +2,9 @@
 async page => {
   const localOrigin = 'http://127.0.0.1:4173';
   const base = page.url().includes('/Khatwa-Designs-Main/') ? '/Khatwa-Designs-Main/' : '/';
-  const preview = base === '/';
+  const preview = await page.locator('meta[name="robots"]').getAttribute('content') === 'noindex,nofollow';
+  const production = base === '/' && !preview;
+  const seoBase = production ? 'https://khatwadesigns.com/' : 'https://m-elmaghawry.github.io/Khatwa-Designs-Main/';
   const failures = [], errors = [], failedAssets = [];
   const responses = new Set();
   const onError = error => errors.push(error.message);
@@ -33,11 +35,12 @@ async page => {
             canonical: document.querySelector('link[rel="canonical"]')?.href,
             robots: document.querySelector('meta[name="robots"]')?.content,
             alternates: document.querySelectorAll('link[hreflang]').length,
+            schema: document.querySelectorAll('script[type="application/ld+json"]').length,
             brokenImages: images.filter(img => !img.naturalWidth).map(img => img.src)
           };
         });
-        const canonical = 'https://m-elmaghawry.github.io/Khatwa-Designs-Main/' + (language === 'en' ? 'en/' : '') + (file === 'index.html' ? '' : file);
-        if (result.language !== language || result.dir !== (language === 'ar' ? 'rtl' : 'ltr') || !result.styles || result.canonical !== canonical || result.brokenImages.length || (preview && (result.robots !== 'noindex,nofollow' || result.alternates))) failures.push({ file, language, width, result });
+        const canonical = seoBase + (language === 'en' ? 'en/' : '') + (file === 'index.html' ? '' : file);
+        if (result.language !== language || result.dir !== (language === 'ar' ? 'rtl' : 'ltr') || !result.styles || result.canonical !== canonical || result.brokenImages.length || result.robots !== (preview ? 'noindex,nofollow' : 'index,follow') || result.alternates !== (preview ? 0 : 3) || result.schema !== (preview ? 0 : 1)) failures.push({ file, language, width, result });
         checked++;
       }
     }
@@ -53,9 +56,9 @@ async page => {
     await page.waitForURL(localOrigin + base + 'en/about.html');
     await page.waitForFunction(() => document.documentElement.lang === 'en');
     const state = await page.evaluate(() => ({ canonical: document.querySelector('link[rel="canonical"]').href, robots: document.querySelector('meta[name="robots"]').content, links: [...document.querySelectorAll('nav a[href]')].map(a => a.getAttribute('href')) }));
-    if (state.canonical !== 'https://m-elmaghawry.github.io/Khatwa-Designs-Main/en/about.html' || (preview && state.robots !== 'noindex,nofollow') || !state.links.some(href => href === base + 'en/contact.html')) failures.push({ state });
+    if (state.canonical !== seoBase + 'en/about.html' || (preview && state.robots !== 'noindex,nofollow') || !state.links.some(href => href === base + 'en/contact.html')) failures.push({ state });
     checked++;
-    return { target: preview ? 'cloudflare-preview' : 'github', checked, localResponses: responses.size, failures, errors, failedAssets };
+    return { target: preview ? 'cloudflare-preview' : production ? 'cloudflare-production' : 'github', checked, localResponses: responses.size, failures, errors, failedAssets };
   } finally {
     page.off('pageerror', onError);
     page.off('response', onResponse);

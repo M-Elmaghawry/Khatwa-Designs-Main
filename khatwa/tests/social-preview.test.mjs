@@ -9,11 +9,11 @@ import { socialImageAlt } from '../src/lib/social-image.js';
 import { createStaticServer } from '../scripts/serve.mjs';
 import { SITE_BASE } from '../src/lib/paths.js';
 
-test('sharing: image URLs use the GitHub base, preview canonical policy and future Cloudflare production origin', () => {
+test('sharing: image URLs use the GitHub base, preview canonical policy and official Cloudflare production origin', () => {
   for (const [target, expected] of [
     ['github', 'https://m-elmaghawry.github.io/Khatwa-Designs-Main/images/khatwa-sharing-v1.webp'],
     ['cloudflare-preview', 'https://m-elmaghawry.github.io/Khatwa-Designs-Main/images/khatwa-sharing-v1.webp'],
-    ['cloudflare-production', 'https://khatwa-designs.com/images/khatwa-sharing-v1.webp']
+    ['cloudflare-production', 'https://khatwadesigns.com/images/khatwa-sharing-v1.webp']
   ]) {
     // Pure configuration validation. No production build or deployment is unlocked.
     execFileSync(process.execPath, ['--input-type=module', '-e', `

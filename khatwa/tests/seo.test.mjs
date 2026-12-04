@@ -104,7 +104,7 @@ test('SEO 7: every generated entry, canonical, social image and legacy fallback 
 });
 
 test('SEO 8: real compatibility scripts preserve language, form queries and fragments without redirect loops', () => {
-  const normalize = fs.readFileSync(new URL('../../js/normalize-url.js', import.meta.url), 'utf8');
+  const normalize = read('dist/legacy/normalize-url.js');
   const legacy = fs.readFileSync(new URL('../../js/redirect.js', import.meta.url), 'utf8');
   for (const prefix of ['', 'ar/', 'en/']) for (const file of ['', ...Object.keys(pages)]) for (const query of ['', '?lang=ar', '?lang=en', '?lang=bad']) {
     let url = SITE_ORIGIN + SITE_BASE + prefix + file + (query ? query + '&' : '?') + 'service=brand&retry=1#details';

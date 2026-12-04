@@ -16,21 +16,21 @@ test('deploy targets default to GitHub, explicitly select Cloudflare and reject 
   assert.throws(() => resolveDeployTarget({ DEPLOY_TARGET: 'cloudflare' }), /Unknown/);
 });
 
-test('production stays locked; simulated verified config uses only the future domain', () => {
+test('production stays locked; verified config uses only the official domain', () => {
   for (const value of [undefined, '', 'false', '1']) {
     assert.throws(() => resolveDeployTarget({ DEPLOY_TARGET: 'cloudflare-production', KHATWA_PRODUCTION_VERIFIED: value }), /Production is locked/);
   }
   // Pure configuration test only. Does not enable a production build or deployment.
-  const future = resolveDeployTarget({ DEPLOY_TARGET: 'cloudflare-production', KHATWA_PRODUCTION_VERIFIED: 'true' });
-  assert.equal(future.base, '/');
-  assert.equal(future.origin, 'https://khatwa-designs.com');
-  assert.equal(future.seoOrigin, future.origin);
-  assert.equal(future.seoBase, '/');
-  assert.equal(future.preview, false);
+  const production = resolveDeployTarget({ DEPLOY_TARGET: 'cloudflare-production', KHATWA_PRODUCTION_VERIFIED: 'true' });
+  assert.equal(production.base, '/');
+  assert.equal(production.origin, 'https://khatwadesigns.com');
+  assert.equal(production.seoOrigin, production.origin);
+  assert.equal(production.seoBase, '/');
+  assert.equal(production.preview, false);
   execFileSync(process.execPath, ['--input-type=module', '-e', `
     import assert from 'node:assert/strict';
     import { indexableRoutes, SITE_URL, SOCIAL_IMAGE } from './src/lib/metadata.js';
-    assert.equal(SITE_URL, 'https://khatwa-designs.com/');
+    assert.equal(SITE_URL, 'https://khatwadesigns.com/');
     assert.ok(SOCIAL_IMAGE.url.startsWith(SITE_URL));
     const routes = indexableRoutes();
     assert.equal(routes.length, 25);
